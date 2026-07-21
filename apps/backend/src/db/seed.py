@@ -44,3 +44,9 @@ async def seed_admin() -> None:
         password_hash = hash_password(admin_password)
         session.add(User(email=admin_email, password_hash=password_hash, role="admin"))
         await session.commit()
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    asyncio.run(seed_admin())
