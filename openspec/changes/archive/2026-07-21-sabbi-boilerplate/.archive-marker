@@ -1,0 +1,23 @@
+This folder contains the archived sabbi-boilerplate change.
+
+Archive Date: 2026-07-21
+Observation IDs (for traceability):
+- Proposal: 280
+- Spec: 281
+- Design: 282
+- Tasks: 283
+- Apply Progress: 284
+- Verify Report: 288
+- Archive Report: 289
+
+To complete the archive move from openspec/changes/sabbi-boilerplate/, execute:
+  mv /Users/juan/PROJECTS/sabbi-wan-kenobi/openspec/changes/sabbi-boilerplate/* /Users/juan/PROJECTS/sabbi-wan-kenobi/openspec/changes/archive/2026-07-21-sabbi-boilerplate/
+  rmdir /Users/juan/PROJECTS/sabbi-wan-kenobi/openspec/changes/sabbi-boilerplate
+
+Archive artifacts:
+- proposal.md
+- design.md
+- tasks.md
+- specs/ (7 capability specs)
+
+All specs have been synced to openspec/specs/ and are the source of truth.

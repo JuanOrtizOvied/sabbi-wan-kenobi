@@ -1,0 +1,62 @@
+schema: spec-driven
+
+context: |
+  Project: sabbi-wan-kenobi
+  Status: empty — no source files yet, only .atl/ tooling metadata
+  Planned stack: Turborepo monorepo (workspace layout TBD)
+  Testing: none detected yet; strict_tdd honored once a test runner exists
+  Style: not yet established
+
+strict_tdd: true # marker found in user global config; no test runner exists yet — see testing.notes
+
+testing:
+  test_runner:
+    command: ""
+    framework: "none detected"
+  layers:
+    unit: false
+    integration: false
+    e2e: false
+  coverage:
+    available: false
+    command: ""
+  quality:
+    linter:
+      available: false
+      command: ""
+    type_checker:
+      available: false
+      command: ""
+    formatter:
+      available: false
+      command: ""
+  notes: |
+    Project is empty. Re-run sdd-init (or refresh testing-capabilities) once the
+    Turborepo workspaces and their test runners (e.g. vitest, jest, turbo test)
+    are scaffolded, so strict_tdd can be backed by a real command.
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Since this is a greenfield monorepo, first proposals should define workspace
+      boundaries (apps/*, packages/*) before feature work
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+    - Document Turborepo pipeline/task-graph decisions (turbo.json) explicitly
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    - Follow existing code patterns once established
+    tdd: true
+    test_command: ""
+  verify:
+    test_command: ""
+    build_command: ""
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
