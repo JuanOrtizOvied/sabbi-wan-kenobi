@@ -17,8 +17,8 @@ export default function LoginPage() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await login(email, password);
-      router.push("/");
+      const user = await login(email, password);
+      router.push(user.role === "admin" ? "/admin" : "/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in");
     } finally {
