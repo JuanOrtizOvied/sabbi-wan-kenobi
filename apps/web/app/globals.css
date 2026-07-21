@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Assistant markdown prose */
+.assistant-markdown {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.assistant-markdown p {
+  margin: 0.5em 0;
+}
+
+.assistant-markdown p:first-child {
+  margin-top: 0;
+}
+
+.assistant-markdown strong {
+  font-weight: 600;
+}
+
+.assistant-markdown ul,
+.assistant-markdown ol {
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+}
+
+.assistant-markdown li {
+  margin: 0.25em 0;
+}
+
+.assistant-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: 13px;
+  overflow-x: auto;
+  display: block;
+}
+
+.assistant-markdown th,
+.assistant-markdown td {
+  border: 1px solid var(--foreground);
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.assistant-markdown code {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 0.9em;
+}
+
+.assistant-markdown pre {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0.75em 0;
+}
+
+.assistant-markdown pre code {
+  background: none;
+  padding: 0;
+}
