@@ -82,7 +82,9 @@ def _clear_auth_cookies(response: Response) -> None:
 
 
 async def _issue_token_pair(response: Response, repo: UserRepository, *, user: dict) -> None:
-    access_token = create_access_token(user_id=user["id"], email=user["email"], role=user["role"])
+    access_token = create_access_token(
+        user_id=user["id"], email=user["email"], role=user["role"], tier=user["tier"]
+    )
     refresh_token = create_refresh_token(user_id=user["id"])
     await repo.store_refresh_token(user_id=user["id"], token_hash=hash_refresh_token(refresh_token))
     _set_auth_cookies(response, access_token=access_token, refresh_token=refresh_token)
@@ -105,7 +107,7 @@ async def register(
     password_hash = hash_password(data.password)
     row = await repo.create_user(email=data.email, password_hash=password_hash, role=data.role)
 
-    user = {"id": str(row.id), "email": row.email, "role": row.role}
+    user = {"id": str(row.id), "email": row.email, "role": row.role, "tier": row.tier}
     await _issue_token_pair(response, repo, user=user)
     return {"user": user}
 
@@ -125,7 +127,7 @@ async def login(
     if row is None or not verify_password(data.password, row.password_hash):
         raise HTTPException(status_code=401, detail=INVALID_CREDENTIALS_MESSAGE)
 
-    user = {"id": str(row.id), "email": row.email, "role": row.role}
+    user = {"id": str(row.id), "email": row.email, "role": row.role, "tier": row.tier}
     await _issue_token_pair(response, repo, user=user)
     return {"user": user}
 
@@ -171,7 +173,7 @@ async def refresh(
         raise HTTPException(status_code=401, detail="User no longer exists")
 
     await repo.delete_refresh_token(token_hash)
-    user = {"id": str(row.id), "email": row.email, "role": row.role}
+    user = {"id": str(row.id), "email": row.email, "role": row.role, "tier": row.tier}
     await _issue_token_pair(response, repo, user=user)
     return {"user": user}
 
@@ -190,5 +192,6 @@ async def me(
         "id": str(row.id),
         "email": row.email,
         "role": row.role,
+        "tier": row.tier,
         "active_thread_id": row.active_thread_id,
     }

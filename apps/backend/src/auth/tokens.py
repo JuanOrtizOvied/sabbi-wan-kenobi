@@ -5,7 +5,8 @@
     caller MUST persist `hash_refresh_token(token)` server-side
     (`refresh_tokens.token_hash`) — a valid signature alone is not enough;
     the refresh token must also be looked up in the DB.
-  - Claims: `{sub, email, role, iat, exp, type: "access" | "refresh"}`.
+  - Claims: `{sub, email, role, tier, iat, exp, type: "access" | "refresh"}`
+    (`tier` is only present on access tokens).
 """
 
 from __future__ import annotations
@@ -40,14 +41,15 @@ def _encode(claims: dict[str, Any], secret: str) -> str:
     return jwt.encode(claims, secret, algorithm=ALGORITHM)
 
 
-def create_access_token(*, user_id: str, email: str, role: str) -> str:
-    """Create a short-lived (15 min) access token carrying user identity
-    and role for FastAPI route authorization."""
+def create_access_token(*, user_id: str, email: str, role: str, tier: str) -> str:
+    """Create a short-lived (15 min) access token carrying user identity,
+    role, and tier for FastAPI route authorization."""
     now = datetime.now(timezone.utc)
     claims = {
         "sub": str(user_id),
         "email": email,
         "role": role,
+        "tier": tier,
         "type": "access",
         "iat": now,
         "exp": now + ACCESS_TOKEN_TTL,

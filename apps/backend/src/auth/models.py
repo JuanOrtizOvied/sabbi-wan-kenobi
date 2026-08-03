@@ -19,6 +19,7 @@ class UserResponse(BaseModel):
     id: str
     email: str
     role: str
+    tier: str
     active_thread_id: str | None = None
 
 

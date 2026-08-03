@@ -4,7 +4,8 @@ The access token travels exclusively via the `app_access` httpOnly cookie
 (never a header or localStorage). `get_current_user` reads it with
 FastAPI's `Cookie()` and validates it via `auth.tokens.decode_access_token`.
 `require_admin` builds on `get_current_user` and additionally enforces the
-`admin` role.
+`admin` role. `require_premium` builds on `get_current_user` and
+additionally enforces `tier == "premium"`.
 """
 
 from __future__ import annotations
@@ -37,7 +38,12 @@ async def get_current_user(
     except jwt.InvalidTokenError as exc:
         raise HTTPException(status_code=401, detail="Invalid access token") from exc
 
-    return {"id": payload["sub"], "email": payload["email"], "role": payload["role"]}
+    return {
+        "id": payload["sub"],
+        "email": payload["email"],
+        "role": payload["role"],
+        "tier": payload.get("tier", "free"),
+    }
 
 
 async def require_admin(
@@ -46,4 +52,17 @@ async def require_admin(
     """Wrap `get_current_user`, additionally requiring role == 'admin'."""
     if user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin role required")
+    return user
+
+
+async def require_premium(
+    user: dict[str, Any] = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Wrap `get_current_user`, additionally requiring tier == 'premium'.
+
+    Unauthenticated requests never reach this check — `get_current_user`
+    raises 401 first as a FastAPI dependency resolved before this one.
+    """
+    if user.get("tier") != "premium":
+        raise HTTPException(status_code=403, detail="Premium tier required")
     return user
