@@ -146,6 +146,7 @@ class TestPremiumGating:
         ("get", "/voice/conversations", {}),
         ("get", f"/voice/conversations/{uuid.uuid4()}/messages", {}),
         ("post", "/voice/tts", {"json": {"text": "hola", "conversation_id": str(uuid.uuid4()), "message_id": str(uuid.uuid4())}}),
+        ("delete", f"/voice/conversations/{uuid.uuid4()}", {}),
     ]
 
     @pytest.mark.parametrize("method,path,kwargs", ENDPOINTS)
@@ -532,5 +533,52 @@ class TestGetMessages:
         _login_as(app, _as_user(intruder.id, tier="premium"))
 
         response = client.get(f"/voice/conversations/{conversation.id}/messages")
+
+        assert response.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# DELETE /voice/conversations/{conversation_id}
+# ---------------------------------------------------------------------------
+
+
+class TestDeleteConversation:
+    async def test_delete_removes_conversation_and_messages(
+        self, app, client, session_factory, make_user, make_conversation
+    ):
+        user = await make_user(email="delete-owner@example.com")
+        conversation = await make_conversation(user_id=user.id)
+        async with session_factory() as session:
+            repo = VoiceRepository(session)
+            await repo.create_message(
+                conversation_id=str(conversation.id), role="user", transcript="hola"
+            )
+        _login_as(app, _as_user(user.id, tier="premium"))
+
+        response = client.delete(f"/voice/conversations/{conversation.id}")
+
+        assert response.status_code == 204
+        response = client.get("/voice/conversations")
+        assert response.json() == []
+
+    async def test_delete_nonexistent_returns_404(
+        self, app, client, make_user
+    ):
+        user = await make_user(email="delete-404@example.com")
+        _login_as(app, _as_user(user.id, tier="premium"))
+
+        response = client.delete(f"/voice/conversations/{uuid.uuid4()}")
+
+        assert response.status_code == 404
+
+    async def test_delete_cross_user_returns_404(
+        self, app, client, make_user, make_conversation
+    ):
+        owner = await make_user(email="delete-owner2@example.com")
+        intruder = await make_user(email="delete-intruder@example.com")
+        conversation = await make_conversation(user_id=owner.id)
+        _login_as(app, _as_user(intruder.id, tier="premium"))
+
+        response = client.delete(f"/voice/conversations/{conversation.id}")
 
         assert response.status_code == 404

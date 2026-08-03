@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import insert, select
+from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.models import VoiceConversation, VoiceMessage
@@ -91,6 +91,18 @@ class VoiceRepository:
         )
         await self.session.commit()
         return result.scalar_one()
+
+    async def delete_conversation(
+        self, *, conversation_id: str, user_id: str
+    ) -> bool:
+        result = await self.session.execute(
+            delete(VoiceConversation).where(
+                VoiceConversation.id == _as_uuid(conversation_id),
+                VoiceConversation.user_id == _as_uuid(user_id),
+            )
+        )
+        await self.session.commit()
+        return result.rowcount > 0
 
     async def get_messages(self, *, conversation_id: str) -> list[VoiceMessage]:
         result = await self.session.execute(

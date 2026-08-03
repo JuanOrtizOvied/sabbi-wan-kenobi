@@ -182,6 +182,22 @@ async def tts(
     )
 
 
+@router.delete("/conversations/{conversation_id}", status_code=204)
+async def delete_conversation(
+    conversation_id: str,
+    user: dict = Depends(require_premium),
+    repo: VoiceRepository = Depends(get_voice_repository),
+):
+    """Delete a voice conversation and its messages (cascade).
+    S3 audio cleanup is best-effort / deferred
+    (spec: "Delete removes conversation and messages")."""
+    deleted = await repo.delete_conversation(
+        conversation_id=conversation_id, user_id=user["id"]
+    )
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+
 @router.get(
     "/conversations/{conversation_id}/messages",
     response_model=list[VoiceMessageResponse],
