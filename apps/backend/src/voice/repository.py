@@ -68,19 +68,26 @@ class VoiceRepository:
         conversation_id: str,
         role: str,
         transcript: str,
+        id: str | uuid.UUID | None = None,
         s3_audio_key: str | None = None,
         duration_ms: int | None = None,
     ) -> VoiceMessage:
+        """Create a `VoiceMessage`. `id` is optional — when the caller
+        (voice routes) has already generated a client-side message id to
+        build the S3 audio key (design: upload-audio/tts request contracts),
+        pass it here so the persisted row's `id` matches the S3 key path.
+        When omitted, the column default (`uuid.uuid4`) applies."""
+        values: dict[str, object] = {
+            "conversation_id": _as_uuid(conversation_id),
+            "role": role,
+            "transcript": transcript,
+            "s3_audio_key": s3_audio_key,
+            "duration_ms": duration_ms,
+        }
+        if id is not None:
+            values["id"] = _as_uuid(id)
         result = await self.session.execute(
-            insert(VoiceMessage)
-            .values(
-                conversation_id=_as_uuid(conversation_id),
-                role=role,
-                transcript=transcript,
-                s3_audio_key=s3_audio_key,
-                duration_ms=duration_ms,
-            )
-            .returning(VoiceMessage)
+            insert(VoiceMessage).values(**values).returning(VoiceMessage)
         )
         await self.session.commit()
         return result.scalar_one()

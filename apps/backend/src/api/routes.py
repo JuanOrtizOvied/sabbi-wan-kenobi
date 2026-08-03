@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from api.auth_routes import router as auth_router
+from api.voice_routes import router as voice_router
 from db.base import engine
 from db.seed import seed_admin
 
@@ -45,6 +46,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(voice_router)
 
 
 @app.get("/health")

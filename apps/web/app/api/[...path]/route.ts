@@ -4,13 +4,16 @@ const LANGGRAPH_API_URL =
   process.env["LANGGRAPH_API_URL"] || "http://localhost:2024";
 const API_URL = process.env["API_URL"] || "http://localhost:3003";
 
-const isFastApiPath = (path: string) => path.startsWith("/auth/");
+const isFastApiPath = (path: string) =>
+  path.startsWith("/auth/") || path.startsWith("/voice/");
 
 /**
  * Proxies browser requests to the right backend: the LangGraph dev server
- * for assistant traffic, and the FastAPI service for auth. Forwards request
- * headers/body and preserves multiple `Set-Cookie` headers from the
- * upstream response.
+ * for assistant traffic, and the FastAPI service for `/auth/*` and
+ * `/voice/*` (design decision #8 — only the Deepgram STT WebSocket
+ * bypasses this proxy, since browsers connect to it directly). Forwards
+ * request headers/body and preserves multiple `Set-Cookie` headers from
+ * the upstream response.
  */
 async function handleRequest(req: NextRequest) {
   const path = req.nextUrl.pathname.replace(/^\/api/, "");
