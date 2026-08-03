@@ -14,6 +14,7 @@ export interface AuthUser {
   id: string;
   email: string;
   role: "user" | "admin";
+  tier: string;
 }
 
 export interface AuthContextValue {
